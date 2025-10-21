@@ -23,9 +23,10 @@ interface ChartsSectionProps {
 }
 
 const COLORS = {
-  completed: "hsl(142, 76%, 36%)", // Verde Material
-  failed: "hsl(0, 84%, 60%)", // Rojo Material
-  running: "hsl(45, 100%, 51%)", // Amarillo Material
+  completed: "#22c55e", // Verde pastel
+  failed: "#ef4444", // Rojo pastel
+  running: "#3b82f6", // Azul pastel
+  stopped: "#6b7280", // Gris pastel
   primary: "hsl(221, 83%, 53%)", // Azul Material
   secondary: "hsl(291, 64%, 42%)", // Púrpura Material
 }
@@ -59,6 +60,8 @@ export function ChartsSection({ stats }: ChartsSectionProps) {
               ...day,
               completed: day.completed + Math.floor(Math.random() * 2),
               failed: day.failed + (Math.random() > 0.9 ? 1 : 0),
+              running: Math.max(0, day.running + Math.floor(Math.random() * 2 - 1)),
+              stopped: Math.max(0, day.stopped + (Math.random() > 0.9 ? 1 : 0)),
               avgDurationMinutes: Number((day.avgDurationMinutes + (Math.random() - 0.5) * 0.2).toFixed(2)),
             }
           }
@@ -110,6 +113,8 @@ export function ChartsSection({ stats }: ChartsSectionProps) {
               />
               <Legend />
               <Bar dataKey="completed" fill={COLORS.completed} name="Completados" animationDuration={800} />
+              <Bar dataKey="running" fill={COLORS.running} name="En Ejecución" animationDuration={800} />
+              <Bar dataKey="stopped" fill={COLORS.stopped} name="Detenidos" animationDuration={800} />
               <Bar dataKey="failed" fill={COLORS.failed} name="Fallidos" animationDuration={800} />
             </BarChart>
           </ResponsiveContainer>

@@ -145,8 +145,10 @@ export function generateMockData(): { executions: JobExecution[]; stats: Stats }
     
     daily.push({
       date: dayName,
-      completed: randomInt(5, 15),
-      failed: randomInt(0, 3),
+      completed: randomInt(10, 20),
+      failed: randomInt(1, 5),
+      running: randomInt(0, 3),
+      stopped: randomInt(0, 2),
       avgDurationMinutes: Number((randomInt(20, 80) / 10).toFixed(2)),
     });
   }

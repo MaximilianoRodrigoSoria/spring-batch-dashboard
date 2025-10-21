@@ -31,6 +31,8 @@ export interface DailyStats {
   date: string;
   completed: number;
   failed: number;
+  running: number;
+  stopped: number;
   avgDurationMinutes: number;
 }
 
