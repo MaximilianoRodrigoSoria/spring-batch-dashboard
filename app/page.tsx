@@ -7,10 +7,12 @@ import { FilterPanel } from "@/components/filter-panel"
 import { JobExecutionsTable } from "@/components/job-executions-table"
 import { ChartsSection } from "@/components/charts-section"
 import { ExecutionDetailDrawer } from "@/components/execution-detail-drawer"
+import { BatchServersManager } from "@/components/batch-servers-manager"
 import { ToastContainer } from "react-toastify"
 import "react-toastify/dist/ReactToastify.css"
 import { generateMockData } from "@/lib/mock-data"
 import type { JobExecution, Stats, FilterState } from "@/lib/types"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 export default function DashboardPage() {
   const [theme, setTheme] = useState<"light" | "dark">("dark")
@@ -115,13 +117,23 @@ export default function DashboardPage() {
       />
 
       <main className="container mx-auto px-4 py-6 space-y-6">
-        <SummaryCards stats={stats} />
+        <Tabs defaultValue="dashboard" className="w-full">
+          <TabsList className="grid w-full grid-cols-2 max-w-md">
+            <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
+            <TabsTrigger value="servers">Servidores</TabsTrigger>
+          </TabsList>
 
-        <FilterPanel filters={filters} onFiltersChange={setFilters} executions={filteredExecutions} />
+          <TabsContent value="dashboard" className="space-y-6 mt-6">
+            <SummaryCards stats={stats} />
+            <FilterPanel filters={filters} onFiltersChange={setFilters} executions={filteredExecutions} />
+            <JobExecutionsTable executions={filteredExecutions} groupByJob={groupByJob} onViewDetail={handleViewDetail} />
+            <ChartsSection stats={stats} />
+          </TabsContent>
 
-        <JobExecutionsTable executions={filteredExecutions} groupByJob={groupByJob} onViewDetail={handleViewDetail} />
-
-        <ChartsSection stats={stats} />
+          <TabsContent value="servers" className="mt-6">
+            <BatchServersManager />
+          </TabsContent>
+        </Tabs>
       </main>
 
       <ExecutionDetailDrawer execution={selectedExecution} open={drawerOpen} onClose={() => setDrawerOpen(false)} />

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
@@ -17,6 +17,11 @@ interface FilterPanelProps {
 
 export function FilterPanel({ filters, onFiltersChange, executions }: FilterPanelProps) {
   const [localFilters, setLocalFilters] = useState(filters)
+
+  // Sincronizar filtros locales cuando cambien los filtros externos
+  useEffect(() => {
+    setLocalFilters(filters)
+  }, [filters])
 
   const handleApply = () => {
     onFiltersChange(localFilters)
@@ -82,7 +87,12 @@ export function FilterPanel({ filters, onFiltersChange, executions }: FilterPane
               <Label htmlFor="status">Estado</Label>
               <Select
                 value={localFilters.status}
-                onValueChange={(value) => setLocalFilters({ ...localFilters, status: value as FilterState['status'] })}
+                onValueChange={(value) => {
+                  const newFilters = { ...localFilters, status: value as FilterState['status'] };
+                  setLocalFilters(newFilters);
+                  onFiltersChange(newFilters);
+                  toast.success(`Filtro de estado aplicado: ${value === 'ALL' ? 'Todos' : value}`);
+                }}
               >
                 <SelectTrigger id="status">
                   <SelectValue placeholder="Todos los estados" />

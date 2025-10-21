@@ -58,3 +58,57 @@ export interface FilterState {
   startDate: string;
   endDate: string;
 }
+
+export interface BatchServer {
+  id: string;
+  name: string;
+  description: string;
+  baseUrl: string;
+  enabled: boolean;
+  authToken?: string;
+  createdAt: string;
+  lastHealthCheck?: {
+    status: 'UP' | 'DOWN';
+    timestamp: string;
+    version?: string;
+  };
+}
+
+export interface JobInfo {
+  name: string;
+  description: string;
+  lastExecution?: string;
+  totalExecutions: number;
+  successRate: number;
+}
+
+export interface ApiResponse<T> {
+  content: T[];
+  totalElements: number;
+  totalPages: number;
+  page: number;
+  size: number;
+}
+
+export interface JobStartRequest {
+  parameters: Record<string, any>;
+}
+
+export interface JobStartResponse {
+  executionId: number;
+  jobName: string;
+  status: JobStatus;
+  startTime: string;
+  message: string;
+}
+
+export interface LogEntry {
+  timestamp: string;
+  level: 'INFO' | 'WARN' | 'ERROR' | 'DEBUG';
+  message: string;
+}
+
+export interface ExecutionLogs {
+  executionId: number;
+  logs: LogEntry[];
+}
