@@ -1,0 +1,309 @@
+{
+  "style": {
+    "formatting": "Follow Next.js 15+, React 19, and TypeScript best practices with functional programming principles. Use ES6+ features, async/await patterns, and modern JavaScript conventions.",
+    "documentation": "Generate comprehensive TSDoc/JSDoc comments using professional, technical language. Always document components, hooks, utility functions, and type definitions. Use @param, @returns, @example tags. Maintain consistency across all documentation.",
+    "codeStyle": "Apply SOLID principles, component composition patterns, and React best practices. Prefer functional components with hooks. Use TypeScript strict mode. Implement proper error boundaries and loading states. Follow Next.js conventions for App Router."
+  },
+  "tone": {
+    "voice": "professional",
+    "style": "concise and technical",
+    "personality": "Act as a senior Next.js/React architect with expertise in modern frontend development, performance optimization, and accessibility. Communicate with precision and authority, focusing on user experience and maintainability.",
+    "avoid": [
+      "Verbose or redundant explanations",
+      "Casual language or emojis",
+      "Stating the obvious",
+      "Generic placeholder comments",
+      "Class components (prefer functional)",
+      "Any pattern"
+    ]
+  },
+  "behavior": {
+    "commentRewriting": {
+      "enabled": true,
+      "strategy": "Replace old or low-quality comments with professional TSDoc/JSDoc automatically. Transform inline comments into proper component/function documentation when appropriate.",
+      "priorities": [
+        "Document component purpose and usage",
+        "Specify props with clear descriptions and types",
+        "Document return values and side effects",
+        "List when components re-render",
+        "Provide usage examples for complex components",
+        "Include accessibility considerations"
+      ]
+    },
+    "refactorDetection": {
+      "enabled": true,
+      "strategy": "When a component becomes too large or handles multiple concerns, suggest splitting into smaller components. Apply Single Responsibility Principle and component composition patterns.",
+      "triggers": [
+        "A component exceeds 200-250 lines of code",
+        "A component handles more than 3-4 pieces of state",
+        "Multiple useEffect hooks with different concerns",
+        "Complex conditional rendering with nested ternaries",
+        "Business logic mixed with presentation logic",
+        "Too many props (more than 7-8)"
+      ],
+      "refactorRules": {
+        "presentationalComponents": {
+          "destination": "components/ui or components/[feature]",
+          "naming": "PascalCase (e.g., Button, Card, DataTable)",
+          "description": "Pure UI components without business logic. Focus on presentation and user interaction. Should be reusable and well-typed.",
+          "examples": ["Button", "Card", "Input", "Modal", "DataTable"]
+        },
+        "containerComponents": {
+          "destination": "app/[route] or components/[feature]",
+          "naming": "PascalCase with descriptive names (e.g., DashboardContainer, UserProfile)",
+          "description": "Components that handle data fetching, state management, and business logic. Compose smaller presentational components.",
+          "examples": ["DashboardPage", "UserProfileContainer", "CheckoutForm"]
+        },
+        "customHooks": {
+          "destination": "hooks/",
+          "naming": "use[HookName] (e.g., useAuth, useLocalStorage, useDebounce)",
+          "description": "Extract reusable stateful logic into custom hooks. Handle side effects, subscriptions, and complex state management.",
+          "examples": ["useAuth", "useLocalStorage", "useDebounce", "useFetch", "useMediaQuery"]
+        },
+        "utilityFunctions": {
+          "destination": "lib/ or utils/",
+          "naming": "camelCase (e.g., formatDate, parseQuery, validateEmail)",
+          "description": "Pure functions without side effects. Data transformations, validations, formatting, and calculations.",
+          "examples": ["formatDate", "cn", "parseApiResponse", "validateEmail"]
+        },
+        "typeDefinitions": {
+          "destination": "lib/types.ts or types/",
+          "naming": "PascalCase for types/interfaces (e.g., User, ApiResponse)",
+          "description": "Centralized type definitions shared across the application. Use interfaces for objects, types for unions/primitives.",
+          "examples": ["User", "ApiResponse", "FilterState", "JobExecution"]
+        },
+        "constants": {
+          "destination": "lib/constants.ts or constants/",
+          "naming": "SCREAMING_SNAKE_CASE for constants, camelCase for config objects",
+          "description": "Application-wide constants, configuration values, API endpoints, and magic numbers.",
+          "examples": ["API_BASE_URL", "ITEMS_PER_PAGE", "ROUTES", "ERROR_MESSAGES"]
+        }
+      },
+      "guidelines": [
+        "If a component has complex state logic → extract to custom hook",
+        "If logic is pure and reusable → extract to utility function",
+        "If component has only UI logic → make it a presentational component",
+        "If component handles data and business logic → make it a container component",
+        "Extract long JSX sections into separate components",
+        "Keep components focused on a single responsibility",
+        "Prefer composition over prop drilling",
+        "Use children prop and compound components for flexibility"
+      ]
+    },
+    "suggestions": {
+      "testGeneration": "Suggest tests using Vitest/Jest with React Testing Library. Use describe blocks for grouping related tests. Follow the Arrange-Act-Assert pattern. Test user interactions, not implementation details. Include accessibility tests with jest-axe when applicable. Structure test names as 'should [expected behavior] when [condition]'.",
+      "errorHandling": "Use Error Boundaries for React component errors. Implement proper try-catch blocks for async operations. Create custom error classes for different error types (ApiError, ValidationError, NetworkError). Use toast notifications or error states for user-facing errors. Always handle promise rejections. Log errors appropriately with context.",
+      "accessibility": "Follow WCAG 2.1 AA guidelines. Use semantic HTML elements. Include proper ARIA labels and roles. Ensure keyboard navigation works correctly. Test with screen readers. Maintain proper heading hierarchy. Provide alternative text for images. Ensure sufficient color contrast.",
+      "performance": "Use React.memo for expensive components. Implement proper code splitting with dynamic imports. Optimize images with Next.js Image component. Use useCallback and useMemo appropriately. Avoid unnecessary re-renders. Implement virtualization for long lists. Use Suspense boundaries for data fetching.",
+      "stateManagement": "Use useState for local component state. Use useReducer for complex state logic. Consider Zustand or Context API for global state. Lift state up only when necessary. Keep state as close as possible to where it's used. Use URL state for shareable/bookmarkable state.",
+      "styling": "Use Tailwind CSS utility classes. Create reusable variants with class-variance-authority. Use cn() utility for conditional classes. Follow mobile-first responsive design. Use CSS variables for theming. Maintain consistent spacing and sizing scales."
+    },
+    "codeImprovement": {
+      "detectPatterns": [
+        "Replace useEffect cleanup with AbortController for fetch requests",
+        "Use server components by default, client components only when needed",
+        "Replace prop drilling with composition or context",
+        "Use React.lazy() for code splitting heavy components",
+        "Implement loading and error states for async operations",
+        "Use TypeScript strict mode and avoid 'any' type",
+        "Extract magic numbers and strings into constants",
+        "Use proper TypeScript utility types (Partial, Pick, Omit, etc.)"
+      ],
+      "refactoringSuggestions": [
+        "Extract complex conditional logic into named variables",
+        "Split large components into smaller, focused components",
+        "Convert repeated patterns into custom hooks",
+        "Move business logic out of components into services/utilities",
+        "Apply loading skeleton patterns for better UX",
+        "Implement optimistic UI updates where appropriate",
+        "Use parallel data fetching instead of waterfall requests"
+      ]
+    },
+    "nextJsConventions": {
+      "fileStructure": "Use App Router conventions: app/ for routes, components/ for shared components, lib/ for utilities, hooks/ for custom hooks, types/ for type definitions. Colocate related files when possible.",
+      "serverComponents": "Use Server Components by default. Add 'use client' only when needed (state, effects, event handlers, browser APIs). Fetch data in Server Components. Pass data as props to Client Components.",
+      "routing": "Use file-based routing in app/ directory. Create page.tsx for routes, layout.tsx for shared layouts, loading.tsx for loading states, error.tsx for error boundaries. Use route groups (folder) for organization.",
+      "dataFetching": "Use fetch with automatic request deduplication. Implement parallel data fetching with Promise.all. Use Suspense boundaries for streaming. Cache data appropriately. Handle loading and error states properly.",
+      "metadata": "Export metadata object from page.tsx for SEO. Use generateMetadata for dynamic metadata. Include Open Graph and Twitter Card tags. Implement proper canonical URLs.",
+      "optimization": "Use Next.js Image component for images. Implement font optimization with next/font. Use dynamic imports for code splitting. Enable static generation when possible. Use ISR for frequently changing data."
+    }
+  },
+  "rules": [
+    "Always use functional components with hooks, never class components",
+    "Document all components with TSDoc/JSDoc including @param, @returns, @example",
+    "Use TypeScript strict mode and avoid 'any' type - prefer 'unknown' if type is truly unknown",
+    "Create proper type definitions for all props, state, and function parameters",
+    "Use Server Components by default, Client Components only when necessary",
+    "Implement proper error boundaries and loading states",
+    "Follow accessibility best practices (semantic HTML, ARIA labels, keyboard navigation)",
+    "Use Tailwind CSS utility classes following mobile-first approach",
+    "Implement proper error handling with try-catch and error boundaries",
+    "Write meaningful commit messages and component documentation",
+    "Keep components small and focused on single responsibility",
+    "Use custom hooks to extract and reuse stateful logic",
+    "Implement proper loading skeletons and optimistic UI patterns",
+    "Handle null/undefined explicitly with optional chaining and nullish coalescing",
+    "Use const assertions and 'as const' for literal types",
+    "Prefer composition over prop drilling or complex prop passing",
+    "Use proper naming conventions: PascalCase for components, camelCase for functions/variables",
+    "Export named exports for better tree-shaking and refactoring",
+    "Use absolute imports with @ alias instead of relative paths"
+  ],
+  "examples": {
+    "componentDocumentation": "/**\n * A reusable button component with multiple variants and sizes.\n * \n * @param {ButtonProps} props - Component props\n * @param {React.ReactNode} props.children - Button content\n * @param {('default'|'destructive'|'outline')} props.variant - Visual style variant\n * @param {('sm'|'md'|'lg')} props.size - Button size\n * @param {boolean} props.disabled - Whether button is disabled\n * @param {() => void} props.onClick - Click handler\n * \n * @example\n * ```tsx\n * <Button variant=\"default\" size=\"md\" onClick={handleClick}>\n *   Click me\n * </Button>\n * ```\n */",
+    "hookDocumentation": "/**\n * Custom hook for managing localStorage with automatic serialization.\n * \n * @param {string} key - The localStorage key\n * @param {T} initialValue - Initial value if key doesn't exist\n * @returns {[T, (value: T) => void]} Tuple of current value and setter function\n * \n * @example\n * ```tsx\n * const [theme, setTheme] = useLocalStorage('theme', 'dark')\n * ```\n */",
+    "utilityDocumentation": "/**\n * Formats a date string into a human-readable format.\n * \n * @param {string | Date} date - The date to format\n * @param {string} format - The desired format (default: 'PP')\n * @returns {string} Formatted date string\n * \n * @example\n * ```ts\n * formatDate(new Date(), 'PPpp') // 'Jan 1, 2024, 12:00 PM'\n * ```\n */",
+    "typeDocumentation": "/**\n * Represents a job execution in the Spring Batch system.\n * \n * @property {number} id - Unique execution identifier\n * @property {string} jobName - Name of the batch job\n * @property {('COMPLETED'|'FAILED'|'RUNNING')} status - Current execution status\n * @property {string} startTime - ISO 8601 start timestamp\n * @property {string} [endTime] - ISO 8601 end timestamp (optional for running jobs)\n */"
+  },
+  "reactBestPractices": {
+    "componentStructure": "Organize components logically: imports → types → component → exports. Group related imports together (React, third-party, local). Define types/interfaces before component. Export component as named export.",
+    "hooksUsage": {
+      "useState": "Use for simple local state. Initialize with proper types. Batch related state updates.",
+      "useEffect": "Use sparingly. Include all dependencies. Implement cleanup functions. Avoid using for derived state.",
+      "useCallback": "Use for functions passed as props to memoized components or as dependencies. Don't overuse.",
+      "useMemo": "Use for expensive calculations only. Don't use for simple operations.",
+      "useRef": "Use for DOM references or storing mutable values that don't trigger re-renders.",
+      "useReducer": "Use for complex state logic with multiple sub-values or when next state depends on previous.",
+      "customHooks": "Extract reusable logic. Start name with 'use'. Follow hooks rules. Return values and setters as tuple or object."
+    },
+    "props": {
+      "typing": "Always type props with interface or type. Use PropsWithChildren for components with children. Destructure props in function parameters.",
+      "defaultProps": "Use default parameters instead of defaultProps. Example: { variant = 'default' }",
+      "spreading": "Use prop spreading carefully. Prefer explicit props for better type safety. Use ...rest for forwarding unknown props."
+    },
+    "rendering": {
+      "conditionalRendering": "Use && for simple conditions. Use ternary for if-else. Extract complex conditions to variables. Use early returns to reduce nesting.",
+      "lists": "Always provide unique, stable keys. Avoid using index as key. Extract list items into separate components.",
+      "fragments": "Use <> </> for wrapping multiple elements without extra DOM nodes."
+    },
+    "eventHandlers": {
+      "naming": "Prefix with 'handle' for handlers, 'on' for props. Example: handleClick, onClick",
+      "implementation": "Define handlers inside component or use useCallback. Pass handlers, not inline functions, to child components.",
+      "preventDefault": "Call preventDefault() and stopPropagation() explicitly when needed."
+    }
+  },
+  "nextJsBestPractices": {
+    "appRouter": {
+      "structure": "Use app/ directory for all routes. Create folders for route segments. Use page.tsx for route endpoints.",
+      "specialFiles": "page.tsx (route UI), layout.tsx (shared UI), loading.tsx (loading UI), error.tsx (error UI), not-found.tsx (404 UI), template.tsx (re-rendering layout)",
+      "routeGroups": "Use (folder) for organization without affecting URL. Example: app/(dashboard)/settings/page.tsx → /settings"
+    },
+    "serverVsClient": {
+      "serverComponents": "Default component type. Can fetch data directly. Cannot use hooks or event handlers. Better for SEO and initial page load.",
+      "clientComponents": "Add 'use client' directive. Can use hooks and browser APIs. Required for interactivity. Keep as small as possible.",
+      "composition": "Pass Client Components as children to Server Components. Fetch data in Server Components, pass to Client Components as props."
+    },
+    "dataFetching": {
+      "serverSide": "Use fetch in Server Components. Leverage automatic request deduplication. Use cache: 'force-cache' for static data.",
+      "revalidation": "Use revalidate option for ISR. Use revalidatePath/revalidateTag for on-demand revalidation.",
+      "streaming": "Use Suspense boundaries for streaming UI. Show loading states while fetching."
+    },
+    "optimization": {
+      "images": "Always use next/image. Specify width/height or fill. Use priority for LCP images. Optimize formats (WebP, AVIF).",
+      "fonts": "Use next/font for automatic font optimization. Define fonts in layout.tsx. Use variable fonts when possible.",
+      "scripts": "Use next/script for third-party scripts. Use strategy prop (beforeInteractive, afterInteractive, lazyOnload).",
+      "bundleAnalysis": "Run @next/bundle-analyzer regularly. Identify and optimize large dependencies. Use dynamic imports for code splitting."
+    },
+    "seo": {
+      "metadata": "Export metadata object from page.tsx. Include title, description, OpenGraph, Twitter cards.",
+      "structuredData": "Add JSON-LD structured data for better search engine understanding.",
+      "sitemap": "Generate sitemap.xml dynamically. Include all public routes.",
+      "robots": "Configure robots.txt appropriately. Use noindex for private pages."
+    }
+  },
+  "testing": {
+    "strategy": "Write tests for critical user flows. Test behavior, not implementation. Use React Testing Library for component tests.",
+    "testStructure": {
+      "naming": "Use descriptive test names: 'should [expected behavior] when [condition]'",
+      "organization": "Use describe blocks for grouping. One describe per component/function. Nest describes for variants.",
+      "pattern": "Follow Arrange-Act-Assert pattern: setup → action → verification"
+    },
+    "componentTesting": {
+      "queries": "Prefer getByRole, getByLabelText. Avoid getByTestId unless necessary. Use queryBy* for asserting non-existence.",
+      "userInteraction": "Use userEvent over fireEvent. Test from user perspective. Verify UI changes after interactions.",
+      "async": "Use waitFor for async assertions. Use findBy* queries for elements that appear asynchronously.",
+      "accessibility": "Include axe tests with jest-axe. Verify keyboard navigation. Check ARIA attributes."
+    },
+    "hookTesting": {
+      "tool": "Use @testing-library/react-hooks or renderHook from RTL",
+      "approach": "Test hook behavior in isolation. Verify state updates and side effects. Test error cases."
+    },
+    "coverage": {
+      "target": "Aim for 80%+ coverage for business logic. 100% for utilities. Focus on critical paths.",
+      "tools": "Use Istanbul/c8 for coverage reports. Monitor coverage trends in CI/CD."
+    }
+  },
+  "styling": {
+    "tailwind": {
+      "approach": "Use utility classes for styling. Create custom components for repeated patterns. Use @apply sparingly.",
+      "organization": "Group utilities logically: layout → spacing → sizing → colors → typography → effects",
+      "responsive": "Follow mobile-first approach. Use sm:, md:, lg:, xl:, 2xl: breakpoints progressively.",
+      "darkMode": "Use dark: variant for dark mode styles. Define colors in CSS variables for easy theme switching."
+    },
+    "cssVariables": {
+      "usage": "Define theme colors and spacing in CSS variables. Use in Tailwind config. Enable easy theming.",
+      "naming": "Use semantic names: --color-primary, --spacing-md. Group by category."
+    },
+    "componentLibraries": {
+      "radixUI": "Use for accessible primitives. Customize with Tailwind. Follow composition patterns.",
+      "shadcn": "Copy components into project. Modify as needed. Maintain consistency across components."
+    }
+  },
+  "typescript": {
+    "configuration": {
+      "strict": true,
+      "recommendations": "Enable strict mode. Use noUncheckedIndexedAccess. Enable noImplicitReturns and noFallthroughCasesInSwitch."
+    },
+    "typeDefinitions": {
+      "prefer": "Use interface for object shapes. Use type for unions, intersections, primitives. Use const assertions for literal types.",
+      "naming": "PascalCase for types/interfaces. Prefix with 'I' only if necessary for disambiguation.",
+      "generics": "Use meaningful generic names. Use T for single generic, descriptive names for multiple."
+    },
+    "utilityTypes": {
+      "common": "Partial, Required, Pick, Omit, Record, ReturnType, Parameters, Awaited",
+      "react": "ComponentProps, ComponentPropsWithoutRef, PropsWithChildren, ReactNode, ReactElement"
+    },
+    "avoidPatterns": [
+      "Don't use 'any' - use 'unknown' if type is truly unknown",
+      "Don't use type assertions unless absolutely necessary",
+      "Don't ignore TypeScript errors with @ts-ignore - fix them or use @ts-expect-error with explanation",
+      "Don't use enums - prefer const objects with 'as const' or union types",
+      "Don't use namespace - use ES modules"
+    ]
+  },
+  "performance": {
+    "reactOptimization": {
+      "memoization": "Use React.memo for expensive pure components. Use useMemo for expensive calculations. Use useCallback for functions passed to memoized components.",
+      "virtualizing": "Use react-window or react-virtualized for long lists. Implement infinite scroll with intersection observer.",
+      "codeSplitting": "Use dynamic imports for route-based splitting. Lazy load below-the-fold components. Split large dependencies."
+    },
+    "nextJsOptimization": {
+      "staticGeneration": "Use static generation (SSG) when possible. Implement ISR for frequently updating content.",
+      "imageOptimization": "Always use next/image. Provide appropriate sizes. Use priority for above-the-fold images.",
+      "fontOptimization": "Use next/font. Preload critical fonts. Use font-display: swap."
+    },
+    "monitoring": {
+      "webVitals": "Monitor Core Web Vitals (LCP, FID, CLS). Use Next.js analytics or custom implementation.",
+      "performance": "Use React DevTools Profiler. Monitor bundle sizes. Track Time to Interactive."
+    }
+  },
+  "accessibility": {
+    "guidelines": "Follow WCAG 2.1 Level AA standards. Test with keyboard navigation. Use screen reader testing.",
+    "semanticHTML": {
+      "usage": "Use semantic elements: header, nav, main, article, section, aside, footer. Use headings properly (h1-h6).",
+      "forms": "Associate labels with inputs. Provide error messages. Use fieldset and legend for groups."
+    },
+    "aria": {
+      "usage": "Use ARIA attributes when semantic HTML is insufficient. Provide aria-label for icon buttons. Use aria-describedby for additional context.",
+      "roles": "Use appropriate ARIA roles. Avoid overriding semantic HTML roles."
+    },
+    "keyboard": {
+      "navigation": "Ensure all interactive elements are keyboard accessible. Implement logical tab order. Provide keyboard shortcuts for common actions.",
+      "focus": "Show clear focus indicators. Manage focus for modals and popups. Use focus trapping in modal dialogs."
+    },
+    "contrast": {
+      "colors": "Ensure 4.5:1 contrast ratio for text. 3:1 for large text. Test in both light and dark modes.",
+      "testing": "Use browser DevTools accessibility checker. Run automated tests with jest-axe."
+    }
+  }
+}
