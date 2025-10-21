@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Card, CardContent } from "@/components/ui/card"
 import type { JobExecution } from "@/lib/types"
+import { getStatusBadge } from "@/lib/status-utils"
 
 interface ExecutionDetailDrawerProps {
   execution: JobExecution | null
@@ -14,24 +15,6 @@ interface ExecutionDetailDrawerProps {
 
 export function ExecutionDetailDrawer({ execution, open, onClose }: ExecutionDetailDrawerProps) {
   if (!execution) return null
-
-  const getStatusBadge = (status: string) => {
-    const statusConfig = {
-      COMPLETED: { className: "bg-success text-success-foreground", icon: "fa-check-circle" },
-      FAILED: { className: "bg-destructive text-destructive-foreground", icon: "fa-times-circle" },
-      STARTED: { className: "bg-warning text-warning-foreground", icon: "fa-hourglass-half" },
-      STOPPED: { className: "bg-secondary text-secondary-foreground", icon: "fa-stop-circle" },
-    }
-
-    const config = statusConfig[status as keyof typeof statusConfig] || statusConfig.STOPPED
-
-    return (
-      <Badge className={config.className}>
-        <i className={`fas ${config.icon} mr-1`} />
-        {status}
-      </Badge>
-    )
-  }
 
   return (
     <Sheet open={open} onOpenChange={onClose}>
@@ -57,7 +40,7 @@ export function ExecutionDetailDrawer({ execution, open, onClose }: ExecutionDet
                 <div>
                   <p className="text-sm text-muted-foreground">Duración</p>
                   <p className="text-lg font-semibold mt-1">
-                    {execution.durationMinutes ? `${execution.durationMinutes.toFixed(2)} min` : "-"}
+                    {execution.duration ? `${(execution.duration / (1000 * 60)).toFixed(2)} min` : "-"}
                   </p>
                 </div>
                 <div>
@@ -120,33 +103,37 @@ export function ExecutionDetailDrawer({ execution, open, onClose }: ExecutionDet
                           <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
                             <span className="text-sm font-semibold text-primary">{index + 1}</span>
                           </div>
-                          <h4 className="font-semibold">{step.stepName}</h4>
+                          <h4 className="font-semibold">{step.name}</h4>
                         </div>
                         {getStatusBadge(step.status)}
                       </div>
 
                       <div className="grid grid-cols-2 gap-3 text-sm">
                         <div>
-                          <span className="text-muted-foreground">Duración:</span>
-                          <span className="ml-2 font-medium">{step.durationSeconds}s</span>
+                          <span className="text-muted-foreground">Inicio:</span>
+                          <span className="ml-2 font-medium">{new Date(step.startTime).toLocaleTimeString("es-AR")}</span>
                         </div>
                         <div>
                           <span className="text-muted-foreground">Leídos:</span>
-                          <span className="ml-2 font-medium">{step.readCount}</span>
+                          <span className="ml-2 font-medium">{step.readCount ?? 0}</span>
                         </div>
                         <div>
                           <span className="text-muted-foreground">Escritos:</span>
-                          <span className="ml-2 font-medium">{step.writeCount}</span>
+                          <span className="ml-2 font-medium">{step.writeCount ?? 0}</span>
                         </div>
                         <div>
-                          <span className="text-muted-foreground">Omitidos:</span>
-                          <span className="ml-2 font-medium">{step.skipCount}</span>
+                          <span className="text-muted-foreground">Commits:</span>
+                          <span className="ml-2 font-medium">{step.commitCount ?? 0}</span>
+                        </div>
+                        <div>
+                          <span className="text-muted-foreground">Rollbacks:</span>
+                          <span className="ml-2 font-medium">{step.rollbackCount ?? 0}</span>
+                        </div>
+                        <div>
+                          <span className="text-muted-foreground">Filtrados:</span>
+                          <span className="ml-2 font-medium">{step.filterCount ?? 0}</span>
                         </div>
                       </div>
-
-                      {step.exitMessage && (
-                        <p className="text-sm text-muted-foreground mt-3 p-2 bg-muted rounded">{step.exitMessage}</p>
-                      )}
                     </CardContent>
                   </Card>
                 ))
@@ -159,7 +146,13 @@ export function ExecutionDetailDrawer({ execution, open, onClose }: ExecutionDet
               <Card className="border-border">
                 <CardContent className="p-4">
                   <pre className="text-sm bg-muted p-4 rounded-lg overflow-x-auto">
-                    {JSON.stringify(execution.jobExecutionContext || {}, null, 2)}
+                    {JSON.stringify({
+                      id: execution.id,
+                      jobName: execution.jobName,
+                      status: execution.status,
+                      exitCode: execution.exitCode,
+                      parameters: execution.parameters
+                    }, null, 2)}
                   </pre>
                 </CardContent>
               </Card>

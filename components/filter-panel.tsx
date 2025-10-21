@@ -88,10 +88,10 @@ export function FilterPanel({ filters, onFiltersChange, executions }: FilterPane
                   <SelectValue placeholder="Todos los estados" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">Todos</SelectItem>
+                  <SelectItem value="ALL">Todos</SelectItem>
                   <SelectItem value="COMPLETED">Completado</SelectItem>
                   <SelectItem value="FAILED">Fallido</SelectItem>
-                  <SelectItem value="STARTED">Iniciado</SelectItem>
+                  <SelectItem value="RUNNING">En Ejecución</SelectItem>
                   <SelectItem value="STOPPED">Detenido</SelectItem>
                 </SelectContent>
               </Select>

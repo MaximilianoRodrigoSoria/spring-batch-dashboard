@@ -15,7 +15,8 @@ import {
   PaginationEllipsis,
 } from "@/components/ui/pagination"
 import type { JobExecution } from "@/lib/types"
-import { ExecutionTable } from "./execution-table" // Import ExecutionTable component
+import { ExecutionTable } from "./execution-table"
+import { getStatusBadge } from "@/lib/status-utils"
 
 interface JobExecutionsTableProps {
   executions: JobExecution[]
@@ -155,40 +156,6 @@ export function JobExecutionsTable({ executions, groupByJob, onViewDetail }: Job
       newExpanded.add(jobName)
     }
     setExpandedGroups(newExpanded)
-  }
-
-  const getStatusBadge = (status: string) => {
-    const statusConfig = {
-      COMPLETED: {
-        variant: "default" as const,
-        icon: "fa-check-circle",
-        className: "bg-success text-success-foreground",
-      },
-      FAILED: {
-        variant: "destructive" as const,
-        icon: "fa-times-circle",
-        className: "bg-destructive text-destructive-foreground",
-      },
-      STARTED: {
-        variant: "default" as const,
-        icon: "fa-hourglass-half",
-        className: "bg-warning text-warning-foreground",
-      },
-      STOPPED: {
-        variant: "secondary" as const,
-        icon: "fa-stop-circle",
-        className: "bg-secondary text-secondary-foreground",
-      },
-    }
-
-    const config = statusConfig[status as keyof typeof statusConfig] || statusConfig.STOPPED
-
-    return (
-      <Badge className={config.className}>
-        <i className={`fas ${config.icon} mr-1`} />
-        {status}
-      </Badge>
-    )
   }
 
   const calculateGroupMetrics = (groupExecutions: JobExecution[]) => {

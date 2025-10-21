@@ -16,6 +16,72 @@ function isoNowMinus(ms: number) {
   return new Date(Date.now() - ms).toISOString();
 }
 
+function createExecution(
+  id: number,
+  jobName: string,
+  status: typeof statuses[number],
+  hoursAgo: number
+): JobExecution {
+  const durationMs = status === 'RUNNING' ? randomInt(1000, 60000) : randomInt(5000, 5 * 60 * 1000);
+  const startedAt = isoNowMinus(hoursAgo * 60 * 60 * 1000 + randomInt(0, 59) * 60 * 1000);
+  const endedAt = status === 'RUNNING' ? null : new Date(Date.parse(startedAt) + durationMs).toISOString();
+
+  return {
+    id,
+    jobName,
+    status,
+    startTime: startedAt,
+    endTime: endedAt,
+    duration: status === 'RUNNING' ? null : durationMs,
+    parameters: {
+      date: new Date(startedAt).toISOString().split('T')[0],
+      environment: id % 2 === 0 ? 'production' : 'staging',
+      batchSize: randomInt(100, 1000)
+    },
+    steps: [
+      {
+        name: 'readStep',
+        status: status === 'FAILED' ? 'FAILED' : status === 'STOPPED' ? 'STOPPED' : 'COMPLETED',
+        startTime: startedAt,
+        endTime: endedAt,
+        readCount: randomInt(100, 10000),
+        writeCount: randomInt(90, 9900),
+        commitCount: randomInt(10, 100),
+        rollbackCount: status === 'FAILED' ? randomInt(1, 5) : 0,
+        filterCount: randomInt(0, 100),
+      },
+      {
+        name: 'processStep',
+        status: status === 'FAILED' ? 'FAILED' : status === 'STOPPED' ? 'STOPPED' : 'COMPLETED',
+        startTime: startedAt,
+        endTime: endedAt,
+        readCount: randomInt(100, 10000),
+        writeCount: randomInt(90, 9900),
+        commitCount: randomInt(10, 100),
+        rollbackCount: 0,
+        filterCount: randomInt(0, 50),
+      },
+      {
+        name: 'writeStep',
+        status: status === 'FAILED' ? 'FAILED' : status === 'STOPPED' ? 'STOPPED' : 'COMPLETED',
+        startTime: startedAt,
+        endTime: endedAt,
+        readCount: randomInt(90, 9900),
+        writeCount: randomInt(90, 9900),
+        commitCount: randomInt(10, 100),
+        rollbackCount: 0,
+        filterCount: 0,
+      },
+    ],
+    exitCode: status === 'FAILED' ? 'FAILED' : status === 'COMPLETED' ? 'COMPLETED' : status === 'STOPPED' ? 'STOPPED' : undefined,
+    exitMessage:
+      status === 'FAILED' ? 'Error processing batch data' :
+      status === 'COMPLETED' ? 'Batch completed successfully' :
+      status === 'STOPPED' ? 'Job stopped by user' :
+      undefined,
+  };
+}
+
 export function generateMockData(): { executions: JobExecution[]; stats: Stats } {
   const jobNames = [
     'batch001',
@@ -31,70 +97,35 @@ export function generateMockData(): { executions: JobExecution[]; stats: Stats }
   ];
 
   const executions: JobExecution[] = [];
-
   let idCounter = 1;
-  for (const jobName of jobNames) {
-    const executionsCount = randomInt(3, 8);
-    for (let j = 0; j < executionsCount; j++) {
-      const status = randomStatus();
-      const durationMs = status === 'RUNNING' ? randomInt(1000, 60000) : randomInt(5000, 5 * 60 * 1000);
-      const startedAt = isoNowMinus(randomInt(1, 48) * 60 * 60 * 1000 + randomInt(0, 59) * 60 * 1000);
-      const endedAt = status === 'RUNNING' ? null : new Date(Date.parse(startedAt) + durationMs).toISOString();
 
-      const exec: JobExecution = {
-        id: idCounter++,
-        jobName,
-        status,
-        startTime: startedAt,
-        endTime: endedAt,
-        duration: status === 'RUNNING' ? null : durationMs,
-        parameters: {
-          date: new Date(startedAt).toISOString().split('T')[0],
-          environment: j % 2 === 0 ? 'production' : 'staging',
-          batchSize: randomInt(100, 1000)
-        },
-        steps: [
-          {
-            name: 'readStep',
-            status: status === 'FAILED' ? 'FAILED' : 'COMPLETED',
-            startTime: startedAt,
-            endTime: endedAt,
-            readCount: randomInt(100, 10000),
-            writeCount: randomInt(90, 9900),
-            commitCount: randomInt(10, 100),
-            rollbackCount: status === 'FAILED' ? randomInt(1, 5) : 0,
-            filterCount: randomInt(0, 100),
-          },
-          {
-            name: 'processStep',
-            status: status === 'FAILED' ? 'FAILED' : 'COMPLETED',
-            startTime: startedAt,
-            endTime: endedAt,
-            readCount: randomInt(100, 10000),
-            writeCount: randomInt(90, 9900),
-            commitCount: randomInt(10, 100),
-            rollbackCount: 0,
-            filterCount: randomInt(0, 50),
-          },
-          {
-            name: 'writeStep',
-            status: status === 'FAILED' ? 'FAILED' : 'COMPLETED',
-            startTime: startedAt,
-            endTime: endedAt,
-            readCount: randomInt(90, 9900),
-            writeCount: randomInt(90, 9900),
-            commitCount: randomInt(10, 100),
-            rollbackCount: 0,
-            filterCount: 0,
-          },
-        ],
-        exitCode: status === 'FAILED' ? 'FAILED' : status === 'COMPLETED' ? 'COMPLETED' : undefined,
-        exitMessage: status === 'FAILED' ? 'Error processing batch data' : status === 'COMPLETED' ? 'Batch completed successfully' : undefined,
-      };
-
-      executions.push(exec);
-    }
+  // Generar registros específicos para cada estado
+  // COMPLETED: La mayoría de los registros (60-70%)
+  for (let i = 0; i < 35; i++) {
+    const jobName = jobNames[randomInt(0, jobNames.length - 1)];
+    executions.push(createExecution(idCounter++, jobName, 'COMPLETED', randomInt(1, 48)));
   }
+
+  // FAILED: Algunos registros con error (15-20%)
+  for (let i = 0; i < 10; i++) {
+    const jobName = jobNames[randomInt(0, jobNames.length - 1)];
+    executions.push(createExecution(idCounter++, jobName, 'FAILED', randomInt(1, 48)));
+  }
+
+  // RUNNING: Pocos registros en ejecución (5-10%)
+  for (let i = 0; i < 4; i++) {
+    const jobName = jobNames[randomInt(0, jobNames.length - 1)];
+    executions.push(createExecution(idCounter++, jobName, 'RUNNING', randomInt(0, 2)));
+  }
+
+  // STOPPED: Algunos registros detenidos (5-10%)
+  for (let i = 0; i < 3; i++) {
+    const jobName = jobNames[randomInt(0, jobNames.length - 1)];
+    executions.push(createExecution(idCounter++, jobName, 'STOPPED', randomInt(1, 24)));
+  }
+
+  // Ordenar por fecha de inicio (más reciente primero)
+  executions.sort((a, b) => new Date(b.startTime).getTime() - new Date(a.startTime).getTime());
 
   // Calcular duración promedio en minutos (solo para ejecuciones completadas)
   const completedExecutions = executions.filter(e => e.duration !== null);
