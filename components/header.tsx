@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { Label } from "@/components/ui/label"
+import { SpringBatchIcon } from "@/components/ui/icons"
 
 interface HeaderProps {
   theme: "light" | "dark"
@@ -34,7 +35,7 @@ export function Header({
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-lg bg-primary flex items-center justify-center">
-              <i className="fas fa-tasks text-primary-foreground text-xl" />
+              <SpringBatchIcon className="text-primary-foreground w-6 h-6" />
             </div>
             <h1 className="text-2xl font-bold text-balance">Spring Batch Dashboard</h1>
           </div>

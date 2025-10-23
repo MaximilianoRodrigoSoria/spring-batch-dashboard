@@ -1,0 +1,2 @@
+export { SpringBatchIcon } from './SpringBatchIcon'
+
